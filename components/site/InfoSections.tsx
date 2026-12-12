@@ -41,6 +41,11 @@ export function ImportantNotice() {
               functionality, battery compatibility, and grid-export approval are separate technical considerations and must be verified
               independently.
             </p>
+            <p>
+              Disclaimer: All basic product information presented on this website has been collected and compiled with the assistance of AI. 
+              While efforts are made to ensure accuracy, some specifications may contain discrepancies or differ from the manufacturer's original datasheet. 
+              Please refer to the official manufacturer's website and datasheet for the most accurate and up-to-date technical information.
+            </p>
           </div>
         </div>
       </div>

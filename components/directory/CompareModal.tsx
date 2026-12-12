@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { findPriceColumn, findSpecColumn, formatPrice } from "@/lib/columns";
 import type { Dataset, EquipmentRecord } from "@/lib/types";
+import { SpecText } from "./SpecText";
 
 interface Props {
   ds: Dataset;
@@ -17,6 +19,8 @@ export function CompareModal({ ds, items, categoryLabel, onRemove, onClear, onCl
   const [diffOnly, setDiffOnly] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const specKey = findSpecColumn(ds)?.key;
+  const priceKey = findPriceColumn(ds)?.key;
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -44,15 +48,22 @@ export function CompareModal({ ds, items, categoryLabel, onRemove, onClear, onCl
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   };
 
-  const rows = useMemo(
-    () =>
-      ds.columns.map((c) => {
-        const vals = items.map((r) => r.values[c.key] ?? "");
-        return { c, vals, differs: new Set(vals.map((v) => v.replace(/\s+/g, " ").trim().toLowerCase())).size > 1 };
-      }),
-    [ds.columns, items],
-  );
+  const rows = useMemo(() => {
+    // the basic-information row goes first, then the remaining columns in their Excel order
+    const spec = ds.columns.filter((c) => c.key === specKey);
+    const rest = ds.columns.filter((c) => c.key !== specKey);
+    return [...spec, ...rest].map((c) => {
+      const vals = items.map((r) => r.values[c.key] ?? "");
+      return { c, vals, differs: new Set(vals.map((v) => v.replace(/\s+/g, " ").trim().toLowerCase())).size > 1 };
+    });
+  }, [ds.columns, items, specKey]);
   const shown = diffOnly ? rows.filter((r) => r.differs) : rows;
+
+  const renderCell = (key: string, v: string) => {
+    if (key === specKey) return v ? <SpecText text={v} compact /> : <span className="text-muted">Not specified</span>;
+    if (key === priceKey) return formatPrice(v) || <span className="text-muted">Not specified</span>;
+    return v || "Not specified";
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -87,7 +98,7 @@ export function CompareModal({ ds, items, categoryLabel, onRemove, onClear, onCl
               <tr>
                 <th scope="col" className="sticky left-0 top-0 z-20 w-36 border-b border-line bg-white px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted sm:w-48">Specification</th>
                 {items.map((r) => (
-                  <th key={r.id} scope="col" className="sticky top-0 z-10 min-w-[11rem] border-b border-l border-line bg-white px-3 py-3 text-left align-top">
+                  <th key={r.id} scope="col" className="sticky top-0 z-10 min-w-[12rem] border-b border-l border-line bg-white px-3 py-3 text-left align-top">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="text-xs font-medium text-muted">{r.brand || "Not specified"}</div>
@@ -109,7 +120,7 @@ export function CompareModal({ ds, items, categoryLabel, onRemove, onClear, onCl
                 <tr key={c.key} className={differs ? "bg-brand/5" : undefined}>
                   <th scope="row" className="sticky left-0 z-10 border-b border-line bg-inherit px-3 py-2 text-left align-top font-medium text-muted" style={{ backgroundColor: differs ? "#EEF4FA" : "#fff" }}>{c.label}</th>
                   {vals.map((v, i) => (
-                    <td key={i} className={`border-b border-l border-line px-3 py-2 align-top whitespace-pre-line [overflow-wrap:anywhere] ${v ? "" : "text-muted"}`}>{v || "Not specified"}</td>
+                    <td key={i} className={`border-b border-l border-line px-3 py-2 align-top whitespace-pre-line [overflow-wrap:anywhere] ${v ? "" : "text-muted"}`}>{renderCell(c.key, v)}</td>
                   ))}
                 </tr>
               ))}

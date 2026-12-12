@@ -39,5 +39,89 @@
         ]
       }
     }
+  },
+  {
+    "at": "2026-12-12T12:00:11.900Z",
+    "categories": {
+      "solar-modules": {
+        "file": "solar-modules.xlsx",
+        "records": 213,
+        "added": 0,
+        "updated": 213,
+        "removed": 0,
+        "identicalRowsKept": 13,
+        "noteRows": 0,
+        "warnings": [
+          "Brand written in different ways (not merged): \"JA Solar\", \"JA SOLAR\"",
+          "Brand written in different ways (not merged): \"IpVisola\", \"Ipvisola\""
+        ]
+      },
+      "single-phase-inverters": {
+        "file": "single-phase-inverters.xlsx",
+        "records": 55,
+        "added": 12,
+        "updated": 43,
+        "removed": 0,
+        "identicalRowsKept": 0,
+        "noteRows": 0,
+        "warnings": [
+          "12 record(s) flagged for review (see \"flags\" in the generated JSON)"
+        ]
+      },
+      "three-phase-inverters": {
+        "file": "three-phase-inverters.xlsx",
+        "records": 238,
+        "added": 0,
+        "updated": 238,
+        "removed": 0,
+        "identicalRowsKept": 11,
+        "noteRows": 0,
+        "warnings": [
+          "Brand written in different ways (not merged): \"INVT\", \"invt\"",
+          "Brand written in different ways (not merged): \"SOFAR\", \"Sofar\""
+        ]
+      }
+    }
+  },
+  {
+    "at": "2026-12-12T12:04:30.296Z",
+    "categories": {
+      "solar-modules": {
+        "file": "solar-modules.xlsx",
+        "records": 213,
+        "added": 0,
+        "updated": 0,
+        "removed": 0,
+        "identicalRowsKept": 13,
+        "noteRows": 0,
+        "warnings": [
+          "Brand written in different ways (not merged): \"JA Solar\", \"JA SOLAR\"",
+          "Brand written in different ways (not merged): \"IpVisola\", \"Ipvisola\""
+        ]
+      },
+      "single-phase-inverters": {
+        "file": "single-phase-inverters.xlsx",
+        "records": 43,
+        "added": 0,
+        "updated": 43,
+        "removed": 12,
+        "identicalRowsKept": 0,
+        "noteRows": 0,
+        "warnings": []
+      },
+      "three-phase-inverters": {
+        "file": "three-phase-inverters.xlsx",
+        "records": 238,
+        "added": 0,
+        "updated": 0,
+        "removed": 0,
+        "identicalRowsKept": 11,
+        "noteRows": 0,
+        "warnings": [
+          "Brand written in different ways (not merged): \"INVT\", \"invt\"",
+          "Brand written in different ways (not merged): \"SOFAR\", \"Sofar\""
+        ]
+      }
+    }
   }
 ]

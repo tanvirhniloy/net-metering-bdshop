@@ -1,12 +1,26 @@
 import { AlertTriangle } from "lucide-react";
+import { findPriceColumn, findSpecColumn, formatPrice } from "@/lib/columns";
 import type { Dataset, EquipmentRecord } from "@/lib/types";
+import { SpecText } from "./SpecText";
 
 export function RowDetails({ ds, rec }: { ds: Dataset; rec: EquipmentRecord }) {
+  const specCol = findSpecColumn(ds);
+  const priceCol = findPriceColumn(ds);
+  const spec = specCol ? rec.values[specCol.key] : "";
+  const others = ds.columns.filter((c) => c.key !== specCol?.key);
+
   return (
     <div className="bg-tint px-4 py-4">
+      {specCol && (
+        <section aria-label={specCol.label} className="mb-4 rounded border border-brand/20 bg-white p-3 md:p-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-navy">{specCol.label}</p>
+          {spec ? <SpecText text={spec} /> : <p className="text-sm text-muted">Not specified</p>}
+        </section>
+      )}
       <dl className="grid gap-x-8 gap-y-0 md:grid-cols-2">
-        {ds.columns.map((c) => {
-          const v = rec.values[c.key];
+        {others.map((c) => {
+          const raw = rec.values[c.key];
+          const v = c.key === priceCol?.key ? formatPrice(raw ?? "") : raw;
           return (
             <div key={c.key} className="grid grid-cols-[minmax(0,9rem)_1fr] gap-3 border-b border-line py-2 text-sm md:grid-cols-[minmax(0,12rem)_1fr]">
               <dt className="text-muted">{c.label}</dt>

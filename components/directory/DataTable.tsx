@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import clsx from "clsx";
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown } from "lucide-react";
+import { findPriceColumn, findSpecColumn, formatPrice } from "@/lib/columns";
 import type { Dataset, EquipmentRecord, SortDir, SortKey } from "@/lib/types";
 import { RowDetails } from "./RowDetails";
 
@@ -23,8 +24,13 @@ interface Props {
 const NS = <span className="text-muted">Not specified</span>;
 
 export function DataTable({ ds, rows, selected, maxSelected, onToggleSelect, expanded, onToggleExpand, sortKey, sortDir, onSort, hasCapacity }: Props) {
-  const extra = ds.tableColumns.map((k) => ds.columns.find((c) => c.key === k)).filter((c): c is NonNullable<typeof c> => !!c);
-  const colSpan = 5 + extra.length;
+  const priceCol = findPriceColumn(ds);
+  const specCol = findSpecColumn(ds);
+  // columns between Capacity and Price; Price and the basic-info text are handled separately
+  const extra = ds.tableColumns
+    .map((k) => ds.columns.find((c) => c.key === k))
+    .filter((c): c is NonNullable<typeof c> => !!c && c.key !== priceCol?.key && c.key !== specCol?.key);
+  const colSpan = 5 + extra.length + (priceCol ? 1 : 0);
 
   const SortTh = ({ k, label, disabled }: { k: SortKey; label: string; disabled?: boolean }) => {
     const on = sortKey === k;
@@ -54,6 +60,7 @@ export function DataTable({ ds, rows, selected, maxSelected, onToggleSelect, exp
             <SortTh k="model" label="Model Number" />
             <SortTh k="capacity" label="Capacity" disabled={!hasCapacity} />
             {extra.map((c) => <th key={c.key} scope="col" className={th}>{c.label}</th>)}
+            {priceCol && <th scope="col" className={th}>{priceCol.label}</th>}
             <th scope="col" className={clsx(th, "text-right")}><span className="sr-only">Details</span></th>
           </tr>
         </thead>
@@ -62,6 +69,7 @@ export function DataTable({ ds, rows, selected, maxSelected, onToggleSelect, exp
             const isSel = selected.includes(r.id);
             const isOpen = expanded.has(r.id);
             const locked = !isSel && selected.length >= maxSelected;
+            const price = priceCol ? formatPrice(r.values[priceCol.key] ?? "") : "";
             return (
               <Fragment key={r.id}>
                 <tr className={clsx("border-b border-line align-top hover:bg-tint/70", isOpen && "bg-tint/70", isSel && "bg-brand/5")}>
@@ -90,6 +98,16 @@ export function DataTable({ ds, rows, selected, maxSelected, onToggleSelect, exp
                   {extra.map((c) => (
                     <td key={c.key} className="px-3 py-2.5 [overflow-wrap:anywhere]">{r.values[c.key] || NS}</td>
                   ))}
+                  {priceCol && (
+                    <td className="whitespace-nowrap px-3 py-2.5 font-medium tabular-nums">
+                      {price || (
+                        <span className="text-muted">
+                          <span aria-hidden>—</span>
+                          <span className="sr-only">Price not available</span>
+                        </span>
+                      )}
+                    </td>
+                  )}
                   <td className="whitespace-nowrap px-3 py-2.5 text-right">
                     <button
                       type="button"
