@@ -10,7 +10,7 @@ const NAV = [
   { href: "/#equipment", label: "Solar Equipment" },
   { href: "/#about-net-metering", label: "About Net Metering" },
 ];
-
+<meta name="google-site-verification" content="mKg3tXiIgMR7tyNSXKQYP2WjPDvQ9rUkZBN1h1K6bjc" />
 export function Header() {
   const [open, setOpen] = useState(false);
 
